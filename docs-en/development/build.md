@@ -37,6 +37,35 @@ Arguments for both scripts:
 
 When cross-compiling for another architecture, `build.mjs` outputs to `target/<triple>/release`. `bundle.mjs` generates the installer for the corresponding architecture.
 
+## Built-in Theme Presets
+
+The native host embeds one palette at build time. `ARGUS_THEME_PRESET` accepts only the following names; an unknown name stops the build.
+
+| Value | Appearance |
+| --- | --- |
+| `default` or unset | Original Argus palette, including Windows accent and Mica behavior |
+| `cupertino` | Apple-inspired neutral surfaces and indigo accents, with light and dark palettes |
+| `cypherpunk` | Midnight surfaces with cyan, violet, and magenta highlights, with light and dark palettes |
+
+Select a preset in PowerShell before a development build:
+
+```powershell
+$env:ARGUS_THEME_PRESET = "cupertino" # Or "cypherpunk"
+cargo build -p argus --bin argus
+```
+
+To restore the original theme, set `$env:ARGUS_THEME_PRESET = "default"` and rebuild. Presets share the normal output path and app identity; they are not separate installations. The existing light/dark/system setting still selects the color mode. Custom presets use their own accent and opaque backgrounds so Windows accent colors and Mica do not replace the palette. Font names refer to installed fonts with fallbacks; no Apple fonts or other downloadable assets are bundled.
+
+Resources live in `resources/themes/`; the default remains `resources/theme.json`. These are compiled palettes and font preferences, not runtime-installable plugins or a new Settings selector. Native layout, window controls, security prompts, and functionality are preserved. Replacing the binary, including with an official update, replaces its compiled theme as well.
+
+## Browser Material Preview
+
+For a browser comparison using the same JSON palettes, run `node scripts/theme-preview.mjs --serve` and open port 4173. The preview has sample data and an illustrative layout, not live telemetry or a native Windows screenshot.
+
+Its frosted glass, luminous borders, glow, and resource gauge are browser-only material concepts, not native GPUI effects. Use the **Glass & glow** control to reduce these effects; system preferences for reduced transparency or higher contrast are also respected.
+
+Without `--serve`, the command exports the preview files to `target/theme-preview/`, including `standalone.html`, which can be opened directly without a server. Run `node --test scripts/tests/theme-presets.test.mjs` to check palette completeness, critical text contrast, safety colors, and the preview server.
+
 ## Application Resources and Icons
 
 GPUI provides the application's Windows manifest, declaring standard privileges, PerMonitorV2 DPI awareness, and Common Controls. The application build script embeds icons and version resources; the Task Manager launcher and recovery helpers embed version resources only, and `argus-launcher.exe` used for administrator startup is a copy of that launcher.

@@ -575,6 +575,8 @@ Unknown or unmeasured readings use `null`. A newly discovered process awaiting i
 
 `--mcp` branches before elevation and single-instance checks: the bridge neither elevates nor registers as an app instance. Standard output carries only MCP messages, and errors go to standard error.
 
+Each MCP message on standard input is limited to 1 MiB, including whitespace and line endings; an entire legacy batch shares that limit. The bridge reads at most one byte beyond the limit to detect an oversized message, then exits with an error without draining that message or processing subsequent requests. JSON parse errors within the limit still receive MCP error replies and do not prevent the next message from being handled.
+
 Before ending Argus processes that hold the program files, the installer's copy helper creates a named mutex per target file (`argus_app::installing`, named from an FNV-1a hash of the canonical path, consistent across versions) and holds it until the helper exits. If the bridge process finds at startup that the mutex for its own program file exists (a mutex created by an administrator installer that is denied when opened with standard permissions also counts as existing), it exits immediately: an AI client that reconnects automatically therefore no longer starts a bridge process from the file being replaced and makes the replacement fail.
 
 Each tool call opens a fresh pipe connection. If the pipe does not exist, the presence of `<AppID>-sic` or `<AppID>-siw` windows distinguishes "Argus is not running" from "AI access is turned off". The last-access client shown in Settings is taken from the bridge's parent process, skipping launchers such as `cmd` and PowerShell.

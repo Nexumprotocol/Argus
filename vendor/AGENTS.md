@@ -1,19 +1,19 @@
-# vendored GPUI 的代理须知
+# Vendored GPUI agent guide
 
-沿用仓库根目录的规则。快照组织、补丁脚本、`vendor-upstream` 分支与升级全流程见 `docs/development/gpui/vendor.md`；本文件只列代理容易做错的禁令与核对要求。
+Follow the repository-wide rules. See `docs/development/gpui/vendor.md` for snapshot organization, patch scripts, the `vendor-upstream` branch, and the complete upgrade process. This file lists common prohibitions and verification requirements.
 
-## 改动补丁
+## Changing patches
 
-- 改动 vendored 代码须同步更新对应的 `ARGUS-PATCHES.md`；上游已实现某项补丁能力时，改用上游实现并删除本地补丁及记录。
-- 本地新增逻辑放在独立文件（`gpui_platform_windows/src` 与 `gpui_renderer_d3d11/src` 下以 `#[path]` 声明，或 `gpui/src` 下以 `argus_*.rs` 声明），上游文件只留接入点；平台层调用的渲染器补丁设为 `pub`，由平台层的 crate 根以 `pub(crate) use` 引入，渲染器不依赖平台层；移出补丁只做移动（除可见性与导入外不改代码，并逐字核对），改完用 `node scripts/vendor-patches.mjs stat` 核对上游文件（`M`）补丁量无无谓增长。
-- `gpui` 自带的测试需要开发依赖，不能在本工作区运行，验证 vendored 行为的测试写在 `src-gpui` 侧；`cargo test -p gpui_platform_windows -p gpui_renderer_d3d11 --lib` 可直接运行。
-- 改动视图缓存、重放、悬停或提示的绘制后，运行 `cargo test -p argus --test view_replay`、`node scripts/ui-smoke.mjs <标识>`（`--interactions`、`--snapshots`、`--retained --require-chart-layers`，后一项额外加 `--opaque-window` 覆盖实色窗口子像素路径；改动浮层或 `chart_foreground.rs` 的 `plan` 时两种窗口都再加 `--hover-retained`）及受影响步骤文件。核对图标动效与提示隐藏后是否仍在逐帧绘制；帧数下降先确认是哪些内容不再绘制再认定为节省。
-- 延长视图重放会暴露上游靠频繁重绘掩盖的状态残留，这类改动合入前请一次独立只读审阅。
-- 修改或升级 `Div`、`Interactivity`、`TextLayout` 或组件库表格行时，同步核对 `src-gpui/src/frontend/{plain.rs,tables/cell_text.rs,tables/body.rs}` 并运行 `node scripts/ui-steps.mjs table-rows`（见 `src-gpui/AGENTS.md`）。
+- Update the corresponding `ARGUS-PATCHES.md` whenever vendored code changes. If upstream implements a patched capability, use the upstream implementation and remove the local patch and its record.
+- Put new local logic in separate files: declare them with `#[path]` under `gpui_platform_windows/src` and `gpui_renderer_d3d11/src`, or use `argus_*.rs` under `gpui/src`. Keep only integration points in upstream files. Renderer patches called by the platform layer must be `pub`, re-exported with `pub(crate) use` from the platform crate root; the renderer must not depend on the platform layer. Extracting patches must be a move only: no code changes other than visibility and imports, and verify text exactly. Afterward, run `node scripts/vendor-patches.mjs stat` and confirm no unnecessary growth in patches to upstream files (`M`).
+- GPUI's own tests require development dependencies and cannot run in this workspace. Put tests of vendored behavior on the `src-gpui` side. `cargo test -p gpui_platform_windows -p gpui_renderer_d3d11 --lib` can run directly.
+- After changing view caching, replay, hover, or tooltip drawing, run `cargo test -p argus --test view_replay`, `node scripts/ui-smoke.mjs <identifier>` with `--interactions`, `--snapshots`, and `--retained --require-chart-layers`, plus affected step files. For the retained check, also run with `--opaque-window` to cover the solid-window subpixel path. If changing overlays or `plan` in `chart_foreground.rs`, add `--hover-retained` for both window types. Check whether icon animations and hidden tooltips still draw every frame. Before treating a lower frame count as an improvement, identify which content stopped drawing.
+- Extending view replay exposes stale state previously masked by frequent upstream redraws. Obtain an independent read-only review before merging such changes.
+- When changing or upgrading `Div`, `Interactivity`, `TextLayout`, or component-library table rows, also inspect `src-gpui/src/frontend/{plain.rs,tables/cell_text.rs,tables/body.rs}` and run `node scripts/ui-steps.mjs table-rows` (see `src-gpui/AGENTS.md`).
 
-## 升级上游
+## Upgrading upstream
 
-- 在 `target/worktrees/` 下的工作树中升级，不要在主工作区进行（避免触发开发脚本反复重建）；用 `node scripts/vendor-patches.mjs upgrade <新版本>` 合并，不要手工从注册表缓存取包。
-- `vendor-upstream` 仅保留在本地，不要推送；缺少分支或版本时运行 `vendor-patches.mjs init` 或 `import <版本>`。
-- 上游整体重写的文件不要逐块解冲突：从新文件出发，对照 `ARGUS-PATCHES.md` 与旧补丁重做。
-- `windows` 0.62 与工作区 0.101 暂存两份：补丁按 0.62 写法，不在两边之间传 `windows` 类型；升级后按 `docs/development/gpui/vendor.md#验证升级` 核对依赖份数并运行 `node scripts/notices.mjs`。
+- Upgrade in a worktree under `target/worktrees/`, not the main workspace, to avoid repeated development-script rebuilds. Merge using `node scripts/vendor-patches.mjs upgrade <new-version>`, not manual copies from the registry cache.
+- Keep `vendor-upstream` local; do not push it. If the branch or version is missing, run `vendor-patches.mjs init` or `import <version>`.
+- Do not resolve wholesale upstream rewrites hunk by hunk. Start from the new file and reapply patches using `ARGUS-PATCHES.md` and the old patch as references.
+- Keep both `windows` 0.62 and workspace 0.101 for now. Write patches against 0.62 and do not pass `windows` types between versions. After upgrading, follow `docs/development/gpui/vendor.md#验证升级` to check dependency duplication and run `node scripts/notices.mjs`.

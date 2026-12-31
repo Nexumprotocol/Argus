@@ -55,11 +55,13 @@ test("each tool's files: docs pages for everything, public Markdown for structur
   assert(isMarkdownlintTarget("readme/README.ja.md") && isMarkdownlintTarget(".github/CONTRIBUTING.md") && isMarkdownlintTarget(".github/contributing/CONTRIBUTING.ja.md"));
   assert(!isMarkdownlintTarget("docs/AGENTS.md") && !isMarkdownlintTarget("changelog/zh-CN.md") && !isMarkdownlintTarget("crates/argus-core/README.md"));
   assert(isAutocorrectTarget("readme/README.zh-TW.md") && !isAutocorrectTarget("readme/README.ja.md") && !isAutocorrectTarget(".github/AGENTS.md"));
+  assert(isAutocorrectTarget(".github/contributing/CONTRIBUTING.zh-CN.md"));
   assert(isAutocorrectTarget(".github/contributing/CONTRIBUTING.zh-TW.md") && !isAutocorrectTarget(".github/contributing/CONTRIBUTING.ja.md"));
   assert(AUTOCORRECT.every((glob) => !globToRegExp(glob).test("changelog/zh-CN.md")));
   assert(globToRegExp("docs/**/*.md").test("docs/x.md") && globToRegExp("docs/**/*.md").test("docs/a/b/x.md") && !globToRegExp("README*.md").test("docs/README.md"));
   const all = ["docs/a.md", "docs/AGENTS.md", "README.md", "readme/README.en.md", "src/x.rs"];
-  assert.deepEqual(targets(all), { markdownlint: ["docs/a.md", "README.md", "readme/README.en.md"], autocorrect: ["docs/a.md", "README.md"], outside: [] });
+  assert.deepEqual(targets(all), { markdownlint: ["docs/a.md", "README.md", "readme/README.en.md"], autocorrect: ["docs/a.md"], outside: [] });
+  assert(isAutocorrectTarget("readme/README.zh-CN.md") && !isAutocorrectTarget("README.md"));
   assert.deepEqual(targets(all, ["src/x.rs", "readme/README.en.md"]), { markdownlint: ["readme/README.en.md"], autocorrect: [], outside: ["src/x.rs"] });
   assert.deepEqual(targets(all, []).markdownlint, [], "named files that are all missing check nothing");
 });

@@ -1,37 +1,46 @@
-# 安全策略
+# Security policy
 
-## 支持的版本
+<a id="安全策略"></a>
+<a id="支持的版本"></a>
 
-安全修复只发布在最新的稳定版本中。测试版通道的预发布版本会同步收到修复，旧版本不再单独更新。
+## Supported versions
 
-## 报告漏洞
+Security fixes are released only in the latest stable version. Prereleases in the beta channel receive the same fixes; older versions are not updated separately.
 
-安全漏洞可通过以下任一渠道私下报告。
+<a id="报告漏洞"></a>
 
-- [GitHub 私密漏洞报告](https://github.com/Ray-lea/Argus/security/advisories/new)
+## Reporting a vulnerability
+
+Report security vulnerabilities privately through either channel:
+
+- [GitHub private vulnerability reporting](https://github.com/Ray-lea/Argus/security/advisories/new)
 - [security@argustask.com](mailto:security@argustask.com)
 
-报告请尽量包含以下信息。
+Include as much of the following information as possible:
 
-- 受影响的 Argus 版本与 Windows 版本（`winver` 显示的版本号）；
-- 攻击者需要具备的条件，例如本机标准用户、另一个 Windows 账户、低完整性级别进程；
-- 复现步骤或概念验证代码；
-- 可能造成的影响。
+- Affected Argus and Windows versions (the version number shown by `winver`).
+- Attacker prerequisites, such as a local standard user, another Windows account, or a low-integrity process.
+- Reproduction steps or proof-of-concept code.
+- Potential impact.
 
-收到报告后会尽快确认并评估。修复发布前请保持保密；修复发布后，会在安全公告中致谢报告者（如报告者希望署名）。
+Reports will be acknowledged and assessed as soon as possible. Keep details confidential until a fix is released. After release, the security advisory will credit the reporter if attribution is desired.
 
-## 重点关注的范围
+<a id="重点关注的范围"></a>
 
-以下组件跨越权限边界，相关报告会优先处理：
+## Priority areas
 
-- **特权服务**（`crates/argus-service`）：以 LocalSystem 身份运行，通过本机命名管道为授权账户下通过验证的 Argus 执行固定的管理操作。绕过账户、令牌或调用程序验证，或借此执行任意代码、写入任意文件的问题都属于漏洞。
-- **系统任务管理器替换**（`crates/argus-service/src/taskmgr`）：通过映像劫持（IFEO）的 Debugger 值接管 `taskmgr.exe` 的启动入口，并在受保护目录中安装启动器与恢复程序。
-- **管理员维护助手**：特权服务与任务管理器替换在安装、更新、卸载时以管理员权限运行的助手程序。
-- **应用内更新**：安装包必须带有与内置公钥匹配的签名，并且签名中的版本号与更新清单一致。能够绕过这一校验的问题属于漏洞。
-- **安装与卸载程序**（`packaging/windows/installer-hooks.nsh`）。
+The following components cross privilege boundaries, so reports concerning them receive priority:
 
-## 不在范围内
+- **Privileged service** (`crates/argus-service`): runs as LocalSystem and performs fixed administrative operations over a local named pipe for a verified Argus instance under an authorized account. Bypassing account, token, or caller verification, or using the service to execute arbitrary code or write arbitrary files, is a vulnerability.
+- **Windows Task Manager replacement** (`crates/argus-service/src/taskmgr`): intercepts the `taskmgr.exe` launch entry point using the Image File Execution Options (IFEO) Debugger value and installs a launcher and recovery program in a protected directory.
+- **Administrator maintenance helpers**: helpers run with administrator privileges when installing, updating, or uninstalling the privileged service and Task Manager replacement.
+- **In-app updates**: installation packages must carry a signature matching the built-in public key, and the signed version number must match the update manifest. Bypassing this verification is a vulnerability.
+- **Installer and uninstaller** (`packaging/windows/installer-hooks.nsh`).
 
-- 需要已经拥有管理员权限或物理访问权限才能实施的攻击。
-- 已授权账户使用通过验证的 Argus 执行设计范围内的管理操作（例如结束进程、控制服务）。授权的范围与边界见[特权服务](/docs/architecture/privileged-service.md)。
-- 第三方 GitHub 加速代理的可用性与隐私问题；代理无法篡改经签名校验的更新，相关说明见[加速代理与签名校验](/docs/guide/settings/updates.md#加速代理与签名校验)。
+<a id="不在范围内"></a>
+
+## Out of scope
+
+- Attacks requiring existing administrator privileges or physical access.
+- An authorized account using a verified Argus instance to perform administrative operations within the intended design, such as terminating processes or controlling services. See [Privileged service](../docs-en/architecture/privileged-service.md) for authorization scope and boundaries.
+- Availability or privacy issues in third-party GitHub download proxies. Proxies cannot tamper with signature-verified updates; see [Proxies and signature verification](../docs-en/guide/settings/updates.md#proxies-and-signature-verification).

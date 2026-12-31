@@ -8,6 +8,7 @@ mod packed_text;
 mod windows_runtime;
 
 fn main() {
+    configure_theme();
     windows_runtime::configure();
     for language in packed_text::LANGUAGES {
         packed_text::file(&format!("changelog/{language}.md"));
@@ -58,4 +59,22 @@ fn main() {
         "const ASSETS: Option<(&[u8], &[u8])> = None;".into()
     };
     std::fs::write(out.join("taskmgr-assets.rs"), code).unwrap();
+}
+
+/// Presets are trusted, compiled resources, not runtime plugin paths.
+fn configure_theme() {
+    println!("cargo:rerun-if-env-changed=ARGUS_THEME_PRESET");
+    let preset = std::env::var("ARGUS_THEME_PRESET").unwrap_or_else(|error| match error {
+        std::env::VarError::NotPresent => "default".into(),
+        std::env::VarError::NotUnicode(_) => panic!("ARGUS_THEME_PRESET must be Unicode"),
+    });
+    let relative = match preset.as_str() {
+        "default" => "../resources/theme.json",
+        "cupertino" => "../resources/themes/cupertino.json",
+        "cypherpunk" => "../resources/themes/cypherpunk.json",
+        _ => panic!("ARGUS_THEME_PRESET must be default, cupertino, or cypherpunk"),
+    };
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(relative);
+    println!("cargo:rerun-if-changed={}", path.display());
+    println!("cargo:rustc-env=ARGUS_THEME_FILE={}", path.display());
 }

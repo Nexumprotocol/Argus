@@ -65,6 +65,29 @@ test("readmeBlock lays out two rows with valid relative links and no whitespace 
   }
 });
 
+test("English is the canonical README and Chinese remains a separate translation", () => {
+  assert.equal(readmes.find(({ lang }) => lang === "en").file, "README.md");
+  assert.equal(readmes.find(({ lang }) => lang === "zh-CN").file, "readme/README.zh-CN.md");
+  const english = readFileSync("README.md", "utf8");
+  assert.match(english, /A fast, modern, information-rich Windows task manager/);
+  assert.match(english, /href="readme\/README\.zh-CN\.md"/);
+  assert.match(english, /src="docs\/images\/screenshot-en-light\.png"/);
+  assert.match(english, /\]\(docs-en\/start\/quick-start\.md\)/);
+  const chinese = readFileSync("readme/README.zh-CN.md", "utf8");
+  assert.match(chinese, /href="\.\.\/README\.md"/);
+  assert.match(chinese, /src="\.\.\/resources\/logo\.svg"/);
+});
+
+test("published Chinese root fragments and the previous English README URL remain available", () => {
+  const english = readFileSync("README.md", "utf8");
+  for (const fragment of ["-与系统任务管理器对比", "-特性", "-下载", "-隐私政策", "-系统要求", "-快捷键", "-文档", "-交流与反馈", "-从源码构建", "-参与贡献", "-路线图", "-致谢", "-star-趋势与认可", "-许可证"]) {
+    assert.ok(english.includes(`<a id="${fragment}"></a>`), fragment);
+  }
+  const previous = readFileSync("readme/README.en.md", "utf8");
+  assert.match(previous, /href="\.\.\/README\.md#argus"/);
+  assert.match(previous, /^## ✨ Features$/m);
+});
+
 test("each README holds its current language switcher block and all generated badges exist", () => {
   for (const { lang, file, name } of readmes) {
     const text = readFileSync(file, "utf8").replace(/\r\n/g, "\n");

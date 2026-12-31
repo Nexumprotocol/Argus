@@ -7,7 +7,7 @@
 //! revision (`server/discover` and per-request `_meta`) and the legacy
 //! `initialize`-based revisions.
 
-use std::io::{self, BufRead, Write};
+use std::io::{self, BufRead, Read, Write};
 
 use serde_json::{Value, json};
 
@@ -41,6 +41,11 @@ const META_SERVER_INFO: &str = "io.modelcontextprotocol/serverInfo";
 /// Freshness hint for discovery and the static tool list (one hour).
 const CACHE_TTL_MS: u64 = 3_600_000;
 
+/// Maximum stdio message size, including whitespace and the line ending.
+/// A legacy batch shares this limit; the pipe bounds individual queries
+/// separately. Read at most one extra byte to detect an oversized message.
+const MAX_INPUT_BYTES: usize = 1024 * 1024;
+
 /// Where tool calls are answered: the running Argus.
 pub trait Backend {
     /// The answer to a query; an error is told to the model as the tool's
@@ -52,8 +57,9 @@ pub trait Backend {
     fn offset_at(&self, ms: i64) -> i32;
 }
 
-/// Serves MCP until the client closes standard input. Fails only when the
-/// output can no longer be written.
+/// Serves MCP until the client closes standard input. Fails on input/output
+/// errors or an oversized message. An oversized message ends the session
+/// immediately, without draining unbounded input or parsing a partial frame.
 pub fn serve(
     mut input: impl BufRead,
     mut output: impl Write,
@@ -63,8 +69,18 @@ pub fn serve(
     let mut line = Vec::new();
     loop {
         line.clear();
-        if input.read_until(b'\n', &mut line)? == 0 {
+        if (&mut input)
+            .take(MAX_INPUT_BYTES as u64 + 1)
+            .read_until(b'\n', &mut line)?
+            == 0
+        {
             return Ok(());
+        }
+        if line.len() > MAX_INPUT_BYTES {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "MCP input exceeds the message size limit",
+            ));
         }
         let text = line.trim_ascii();
         if text.is_empty() {
@@ -411,6 +427,136 @@ mod tests {
             .lines()
             .map(|l| serde_json::from_str(l).unwrap())
             .collect()
+    }
+
+    /// Pads a valid request to an exact wire size, including its line ending.
+    fn padded_ping(bytes: usize, ending: &[u8]) -> Vec<u8> {
+        let mut input = br#"{"jsonrpc":"2.0","id":1,"method":"ping"}"#.to_vec();
+        input.resize(bytes - ending.len(), b' ');
+        input.extend_from_slice(ending);
+        input
+    }
+
+    #[test]
+    fn messages_at_the_size_limit_accept_lf_crlf_and_eof() {
+        for ending in [b"\n".as_slice(), b"\r\n", b""] {
+            let input = padded_ping(MAX_INPUT_BYTES, ending);
+            let mut output = Vec::new();
+            let mut backend = fake(Ok(Value::Null));
+            serve(input.as_slice(), &mut output, &mut backend).unwrap();
+            let reply: Value = serde_json::from_slice(&output).unwrap();
+            assert_eq!(reply["id"], 1);
+            assert_eq!(reply["result"], json!({}));
+            assert!(backend.asked.is_empty());
+        }
+    }
+
+    #[test]
+    fn oversized_messages_end_the_session_before_parsing_or_reading_the_tail() {
+        for ending in [b"\n".as_slice(), b"\r\n", b""] {
+            let mut bytes = padded_ping(MAX_INPUT_BYTES + 1, ending);
+            bytes.extend_from_slice(
+                b"\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"get_overview\",\"arguments\":{}}}\n",
+            );
+            let mut input = io::Cursor::new(bytes);
+            let mut output = Vec::new();
+            let mut backend = fake(Ok(Value::Null));
+            let error = serve(&mut input, &mut output, &mut backend).unwrap_err();
+            assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+            assert_eq!(input.position(), MAX_INPUT_BYTES as u64 + 1);
+            // Even the valid JSON prefix must not produce a reply; the next
+            // frame must not reach the backend after this framing failure.
+            assert!(output.is_empty());
+            assert!(backend.asked.is_empty());
+        }
+    }
+
+    #[test]
+    fn oversized_unterminated_input_is_bounded_even_with_small_read_chunks() {
+        let bytes = vec![b' '; 2 * MAX_INPUT_BYTES];
+        let mut input = io::BufReader::with_capacity(7, bytes.as_slice());
+        let mut output = Vec::new();
+        let mut backend = fake(Ok(Value::Null));
+        let error = serve(&mut input, &mut output, &mut backend).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+        // BufReader may prefetch one small chunk, but not the whole stream.
+        assert!(!input.get_ref().is_empty());
+        assert!(output.is_empty());
+        assert!(backend.asked.is_empty());
+    }
+
+    #[test]
+    fn malformed_message_at_the_limit_does_not_corrupt_the_next_frame() {
+        let mut input = vec![b'x'; MAX_INPUT_BYTES - 1];
+        input.push(b'\n');
+        input.extend_from_slice(&padded_ping(64, b"\n"));
+        let mut output = Vec::new();
+        let mut backend = fake(Ok(Value::Null));
+        serve(input.as_slice(), &mut output, &mut backend).unwrap();
+        let replies: Vec<Value> = output
+            .split(|byte| *byte == b'\n')
+            .filter(|line| !line.is_empty())
+            .map(|line| serde_json::from_slice(line).unwrap())
+            .collect();
+        assert_eq!(replies.len(), 2);
+        assert_eq!(replies[0]["error"]["code"], PARSE_ERROR);
+        assert_eq!(replies[1]["id"], 1);
+        assert_eq!(replies[1]["result"], json!({}));
+        assert!(backend.asked.is_empty());
+    }
+
+    #[test]
+    fn the_size_limit_applies_to_each_message_not_the_whole_session() {
+        let mut input = padded_ping(MAX_INPUT_BYTES, b"\n");
+        input.extend_from_slice(&padded_ping(MAX_INPUT_BYTES, b"\n"));
+        let mut output = Vec::new();
+        let mut backend = fake(Ok(Value::Null));
+        serve(input.as_slice(), &mut output, &mut backend).unwrap();
+        let replies: Vec<Value> = output
+            .split(|byte| *byte == b'\n')
+            .filter(|line| !line.is_empty())
+            .map(|line| serde_json::from_slice(line).unwrap())
+            .collect();
+        assert_eq!(replies.len(), 2);
+        for reply in replies {
+            assert_eq!(reply["id"], 1);
+            assert_eq!(reply["result"], json!({}));
+        }
+    }
+
+    #[test]
+    fn legacy_batches_share_the_message_limit() {
+        for bytes in [MAX_INPUT_BYTES, MAX_INPUT_BYTES + 1] {
+            let initialize = initialize_at(BATCHES);
+            let mut input = format!("{initialize}\n").into_bytes();
+            let mut batch = serde_json::to_vec(&json!([
+                {"jsonrpc": "2.0", "id": 2, "method": "ping"},
+                {"jsonrpc": "2.0", "id": 3, "method": "ping"}
+            ]))
+            .unwrap();
+            batch.resize(bytes - 1, b' ');
+            batch.push(b'\n');
+            input.extend_from_slice(&batch);
+            let mut output = Vec::new();
+            let mut backend = fake(Ok(Value::Null));
+            let result = serve(input.as_slice(), &mut output, &mut backend);
+            let replies: Vec<Value> = output
+                .split(|byte| *byte == b'\n')
+                .filter(|line| !line.is_empty())
+                .map(|line| serde_json::from_slice(line).unwrap())
+                .collect();
+            assert_eq!(replies[0]["result"]["protocolVersion"], BATCHES);
+            if bytes == MAX_INPUT_BYTES {
+                result.unwrap();
+                assert_eq!(replies.len(), 2);
+                assert_eq!(replies[1][0]["id"], 2);
+                assert_eq!(replies[1][1]["id"], 3);
+            } else {
+                assert_eq!(result.unwrap_err().kind(), io::ErrorKind::InvalidData);
+                assert_eq!(replies.len(), 1);
+            }
+            assert!(backend.asked.is_empty());
+        }
     }
 
     #[test]

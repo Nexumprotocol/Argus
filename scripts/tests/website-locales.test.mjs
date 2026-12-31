@@ -3,7 +3,10 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { choiceKeys, languages, languageEntry, localized, languageOfPath, notesLanguage, offeredLanguage, offerMark, offerMarkKey, offers, preferredLanguage } from "../../website/src/lib/languages.ts";
 import { translateValue } from "../../website/src/lib/translate.ts";
-import { releaseNotes, renderPrivacy } from "../../website/scripts/content.mjs";
+import { featureDemos, releaseNotes, renderPrivacy } from "../../website/scripts/content.mjs";
+import { readmes } from "../lib/supporter-card.mjs";
+import { languages as demoLanguages } from "../lib/feature-demos.mjs";
+import { headings } from "../lib/docs-lint/anchors.mjs";
 import { isHighlight, releaseKinds } from "../../website/src/lib/release-kinds.ts";
 import { labelTables, translateHtml } from "../../website/scripts/translate-html.mjs";
 import { prepareReplicaCatalogs } from "../../website/scripts/locales.mjs";
@@ -16,6 +19,23 @@ test("the website recognises and counts device support across all changelog lang
     const [note] = releaseNotes(`## [1.0.0] - 2026-01-10\n\n${body}`, "v1.0.0");
     assert.deepEqual(note.groups.map((g) => g.kind), releaseKinds, locale);
     assert.deepEqual(note.groups.filter(isHighlight).map((g) => g.kind), ["feature", "device", "fix", "performance"], locale);
+  }
+});
+
+test("website README sources match the canonical language registry and contain localized content", async () => {
+  for (const { id, readme, requirements } of languages) {
+    const lang = id === "zh" ? "zh-CN" : id;
+    assert.equal(readme, readmes.find((entry) => entry.lang === lang)?.file, id);
+    const text = await readFile(new URL(`../../${readme}`, import.meta.url), "utf8");
+    assert.ok(headings(text).some(({ text: heading }) => heading.endsWith(requirements)), `${readme}: ${requirements}`);
+    const demos = featureDemos(text, readme);
+    assert.ok(demos.length > 0, `${readme}: missing feature demos`);
+    // Languages without generated feature artwork already use English assets.
+    const demoLang = demoLanguages.some((entry) => entry.lang === lang) ? lang : "en";
+    for (const { light, dark } of demos) {
+      assert.ok(light.endsWith(`-${demoLang}-light.svg`), light);
+      assert.ok(dark.endsWith(`-${demoLang}-dark.svg`), dark);
+    }
   }
 });
 

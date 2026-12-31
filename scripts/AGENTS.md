@@ -1,11 +1,11 @@
-# 脚本的代理须知
+# Script agent guide
 
-沿用仓库根目录的规则。各脚本的用途见 `docs/development/README.md`。
+Follow the repository-wide rules. See `docs/development/README.md` for each script's purpose.
 
-- 辅助脚本用 node 写（ESM，`.mjs`），仓库不依赖 Python 或 .NET。可测试的逻辑放在 `scripts/lib/`，脚本本身只做参数解析和编排；脚本测试在 `scripts/tests`，由 Node 直接运行（`pnpm test`）。`release-notes.ts` 保持可擦除的 TypeScript 语法。
-- 开发脚本的控制台提示同时写中文与英文：Node 脚本用 `scripts/lib/console-language.mjs` 的 `t(中文, 英文)`，批处理用 `scripts\lib\console-language.cmd` 设置的 `ZH` 与 `call :say "中文" "英文"`（文字里不放括号与重定向符号）。批处理在 `chcp 65001` 之前与恢复代码页之后的行只写 ASCII。脚本生成的文件（发布说明、许可声明、README 素材等）按其自身的语言规则，不随提示语言变化。界面检查与测量脚本（`ui-shots`、`perf-native` 等）的输出供程序读取，保持英文与 JSON。
-- 启动测试实例的脚本经 `scripts/lib/owned-test.mjs` 取得和清理测试标识的目录，启动方式见 `tools/window-probe/AGENTS.md`。
-- 会改动机器的脚本（如 `upgrade-smoke`、`privileged-smoke`、`live-tests`）开头调用 `scripts/lib/machine-smoke.mjs` 的 `requireDisposable()`，仅在一次性环境运行（见 `docs/development/environment.md`）；开发机上只运行其脚本测试。
-- 修改 `scripts/release.mjs` 的发布行为后先用 `pnpm release --dry-run` 看结果，再在临时克隆里走一遍完整发布（把克隆的推送地址设成无效值）；不要在真实仓库里打测试标签。测试签名流程用 scratchpad 里临时生成的密钥。
-- 增删或升级 npm 依赖时，pnpm 对发布不足 24 小时的版本会往 `pnpm-workspace.yaml` 追加 `minimumReleaseAgeExclude`：不要保留这项改动，退回上一个版本并从原锁文件重新解析。
-- 反复用到的检查或生成脚本收进这里（或 `tools/`），并在 `docs/development` 的对应页面写明用法，不留在临时目录里。
+- Write helper scripts in Node.js (ESM, `.mjs`). The repository does not depend on Python or .NET. Put testable logic in `scripts/lib/`; entry scripts handle only argument parsing and orchestration. Script tests live in `scripts/tests` and run directly in Node (`pnpm test`). Keep `release-notes.ts` within erasable TypeScript syntax.
+- Provide development-script console messages in both Chinese and English. Node scripts use `t(Chinese, English)` from `scripts/lib/console-language.mjs`; batch scripts use `ZH` set by `scripts\lib\console-language.cmd` and `call :say "Chinese" "English"` (no parentheses or redirection symbols in the text). Batch lines before `chcp 65001` and after restoring the code page must be ASCII-only. Generated files (release notes, license notices, README assets, etc.) follow their own language rules, independent of console language. UI verification and measurement scripts (`ui-shots`, `perf-native`, etc.) produce machine-readable output; keep it in English and JSON.
+- Scripts launching test instances obtain and clean up test-identity directories through `scripts/lib/owned-test.mjs`. See `tools/window-probe/AGENTS.md` for launch requirements.
+- Scripts that modify the machine (such as `upgrade-smoke`, `privileged-smoke`, and `live-tests`) must call `requireDisposable()` from `scripts/lib/machine-smoke.mjs` at the start and run only in disposable environments (see `docs/development/environment.md`). Run only their script tests on the development machine.
+- After changing release behavior in `scripts/release.mjs`, inspect `pnpm release --dry-run`, then exercise the complete release in a temporary clone with an invalid push URL. Do not create test tags in the real repository. Test signing with temporary keys generated in a scratchpad.
+- When adding, removing, or upgrading npm dependencies, pnpm may append `minimumReleaseAgeExclude` to `pnpm-workspace.yaml` for versions published less than 24 hours ago. Do not keep this change; return to the previous version and resolve again from the original lockfile.
+- Keep recurring checks and generators here (or in `tools/`) and document their usage on the relevant `docs/development` page. Do not leave them in temporary directories.

@@ -167,7 +167,7 @@ impl Palette {
                     .as_str()
                     .unwrap(),
             ),
-            background: if crate::platform::supports_backdrop() {
+            background: if uses_backdrop() {
                 colors.background.opacity(0.)
             } else {
                 colors.background
@@ -244,7 +244,9 @@ pub fn apply(mode: ThemeMode, window: &mut Window, cx: &mut App) {
     };
     tokens.colors.surface_foreground = color("ink");
     tokens.colors.primary = color("accent");
-    if let Some(accent) = argus_core::theme::accent_colors() {
+    if design["followSystemAccent"].as_bool().unwrap_or(true)
+        && let Some(accent) = argus_core::theme::accent_colors()
+    {
         tokens.colors.primary = parse_color(if mode == ThemeMode::Dark {
             &accent.light2
         } else {
@@ -319,8 +321,7 @@ pub fn apply(mode: ThemeMode, window: &mut Window, cx: &mut App) {
 fn backdrop_subpixel_text() -> bool {
     static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ENABLED.get_or_init(|| {
-        crate::platform::supports_backdrop()
-            && std::env::var_os("ARGUS_GPUI_DISABLE_MICA_CLEARTYPE").is_none()
+        uses_backdrop() && std::env::var_os("ARGUS_GPUI_DISABLE_MICA_CLEARTYPE").is_none()
     })
 }
 pub fn install_surface(cx: &mut App) {
@@ -345,7 +346,7 @@ impl gpui_kit::base::RootPlugin for ProductSurface {
         surface.text_style().font_features = Some(tabular());
         // The page, dialogs and notices inherit the shared body line height.
         surface.text_style().line_height = Some(line_height());
-        if crate::platform::supports_backdrop() {
+        if uses_backdrop() {
             use gpui_kit::gpui::Refineable;
             surface
                 .style()
@@ -353,10 +354,16 @@ impl gpui_kit::base::RootPlugin for ProductSurface {
         }
     }
 }
+/// Custom built-in palettes use a solid surface so Windows Mica cannot
+/// replace their background colors. The default resource keeps its backdrop.
+fn uses_backdrop() -> bool {
+    crate::platform::supports_backdrop() && !design()["opaqueWindow"].as_bool().unwrap_or(false)
+}
+
 pub fn design() -> &'static serde_json::Value {
     static DESIGN: std::sync::OnceLock<serde_json::Value> = std::sync::OnceLock::new();
     DESIGN.get_or_init(|| {
-        serde_json::from_str(include_str!("../../../resources/theme.json")).expect("product theme")
+        serde_json::from_str(include_str!(env!("ARGUS_THEME_FILE"))).expect("product theme")
     })
 }
 /// Large figures and titles use the display optical size where the system

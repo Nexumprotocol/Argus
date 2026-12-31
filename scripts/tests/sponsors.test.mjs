@@ -75,12 +75,12 @@ test("readmeBlock wraps two cards per row, caps at 4, and uses relative paths", 
     tagline: { zh: "测试", en: "Test" },
   }));
   const zhBlock = readmeBlock("zh-CN", many);
-  assert.ok(zhBlock.includes("docs/images/sponsors/s1-zh-light.svg"));
+  assert.ok(zhBlock.includes('src="../docs/images/sponsors/s1-zh-light.svg"'));
   assert.ok(zhBlock.includes("<br>"));
   assert.ok(!zhBlock.includes("s5-zh-light.svg"), `should cap at ${MAX_README_SPONSORS}`);
 
   const enBlock = readmeBlock("en", many);
-  assert.ok(enBlock.includes("../docs/images/sponsors/s1-en-light.svg"));
+  assert.ok(enBlock.includes('src="docs/images/sponsors/s1-en-light.svg"'));
 });
 
 test("every README contains the generated sponsors marker block", async () => {

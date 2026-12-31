@@ -37,6 +37,35 @@ CI 的 `check.yml` 运行同一项检查；`pnpm verify` 在这四个包有改�
 
 交叉指定其他架构时，`build.mjs` 输出到 `target/<triple>/release`。`bundle.mjs` 生成对应架构的安装包。
 
+## 内置主题预设
+
+原生宿主在构建时嵌入一套调色板。`ARGUS_THEME_PRESET` 只接受下列名称；其他名称会使构建失败。
+
+| 值 | 外观 |
+| --- | --- |
+| `default` 或未设置 | 原有 Argus 调色板，保留 Windows 强调色与 Mica 行为 |
+| `cupertino` | Apple 风格的中性色表面与靛蓝色强调色，提供浅色与深色调色板 |
+| `cypherpunk` | 午夜色表面与青色、紫色、品红色高亮，提供浅色与深色调色板 |
+
+在 PowerShell 中选择预设后构建开发版本：
+
+```powershell
+$env:ARGUS_THEME_PRESET = "cupertino" # 或 "cypherpunk"
+cargo build -p argus --bin argus
+```
+
+恢复原有主题时，设置 `$env:ARGUS_THEME_PRESET = "default"` 并重新构建。各预设共用正常的输出路径与程序标识，不是独立安装。已有的浅色、深色与跟随系统设置仍决定颜色模式。自定义预设使用自身的强调色与不透明背景，避免 Windows 强调色与 Mica 替换调色板。字体名称引用已安装字体并保留回退，不附带 Apple 字体或其他可下载资源。
+
+资源位于 `resources/themes/`，默认主题仍为 `resources/theme.json`。这些预设是编译进程序的调色板与字体偏好，不是运行时可安装的插件，也没有新增设置页选择器。原生布局、窗口控件、安全提示与功能保持不变。替换程序文件时，包括安装官方更新时，也会替换其中的主题。
+
+## 浏览器材质预览
+
+使用相同 JSON 调色板的浏览器对照预览可通过 `node scripts/theme-preview.mjs --serve` 启动，访问端口 4173。预览使用示例数据与示意布局，不是实时读数或原生 Windows 截图。
+
+其中的磨砂玻璃、发光边框、光晕与资源仪表盘只是浏览器材质概念，并非原生 GPUI 效果。使用 **Glass & glow** 控件可减少这些效果；预览也遵循系统减少透明度或提高对比度的偏好。
+
+不加 `--serve` 时，命令把预览文件导出到 `target/theme-preview/`，其中的 `standalone.html` 可直接打开，无需服务器。运行 `node --test scripts/tests/theme-presets.test.mjs` 可检查调色板完整性、关键文本对比度、安全颜色与预览服务器。
+
 ## 程序资源与图标
 
 GPUI 提供应用的 Windows manifest，声明普通权限、PerMonitorV2 DPI 感知和 Common Controls。应用构建脚本嵌入图标与版本资源；任务管理器启动器与恢复程序只嵌入版本资源，管理员启动的 `argus-launcher.exe` 即该启动器的副本。

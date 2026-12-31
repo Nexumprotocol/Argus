@@ -1,9 +1,9 @@
-# 更新日志的代理须知
+# Changelog agent guide
 
-沿用仓库根目录的规则。条目收录原则、语言格式、署名与发布步骤以 `docs/development/release.md#更新日志的内容` 为准；本文件只列代理容易遗漏的操作点。
+Follow the repository-wide rules. Entry selection, language formatting, attribution, and release steps are defined in `docs/development/release.md#更新日志的内容`. This file lists commonly missed steps.
 
-- 预写条目时不写比较链接（标签推送前会 404），版本标题由 `pnpm release` 补全；推送标签前补齐全部语言的译文，带标签条目按语言区分全角/半角冒号。
-- “设备适配”排在“新功能”之后。脚本按 `feat` 是否同时改动 `docs/guide/hardware-support/supported.md` 起草，定稿时按实际支持的设备与读数合并同系列条目。
-- `pnpm release` 不为 `refactor`、`build`、`chore` 生成草稿：随应用发布的主要依赖升级（列入“其他”）与重构带来的性能改进（列入“性能”）起草时须按 `git log` 手动补写。
-- 外部贡献者条目用 `gh pr list --state merged` 核对 GitHub 用户名（提交作者名可能不同），维护者自己的 PR 不署名。
-- 发布前准备中改动面大时，交给独立只读复审，审查报告与修复记录放 `archives.local/<日期>/`。
+- Do not add comparison links to draft entries: they return 404 before tags are pushed. `pnpm release` completes version headings. Finish every language's translation before pushing a tag. Tagged entries use full-width or half-width colons according to the language.
+- Place device support after new features. The script drafts these entries based on whether a `feat` commit also changes `docs/guide/hardware-support/supported.md`. When finalizing, combine related entries according to the devices and readings actually supported.
+- `pnpm release` does not draft entries for `refactor`, `build`, or `chore`. Manually review `git log` and add major dependencies shipped with the application under Other, and performance improvements from refactoring under Performance.
+- Confirm external contributors' GitHub usernames with `gh pr list --state merged`; commit author names may differ. Do not attribute the maintainer's own PRs.
+- For broad pre-release changes, request an independent read-only review. Store review reports and fix records under `archives.local/<date>/`.

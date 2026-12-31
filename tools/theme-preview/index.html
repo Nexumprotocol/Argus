@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en" data-preset="cupertino" data-mode="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Argus — Theme Studio</title>
+    <link rel="stylesheet" href="/preview.css" />
+    <script type="module" src="/preview.mjs"></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="i-pulse" viewBox="0 0 24 24">
+          <path d="M3 12h4l3-8 4 16 3-8h4" />
+        </symbol>
+        <symbol id="i-grid" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </symbol>
+        <symbol id="i-layers" viewBox="0 0 24 24">
+          <path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" />
+        </symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24">
+          <path d="M4 7h16M4 17h16" />
+          <circle cx="9" cy="7" r="3" />
+          <circle cx="16" cy="17" r="3" />
+        </symbol>
+        <symbol id="i-chip" viewBox="0 0 24 24">
+          <rect x="5" y="5" width="14" height="14" rx="3" />
+          <path
+            d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4M9 9h6v6H9z"
+          />
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m16 16 5 5" />
+        </symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24">
+          <path d="M5 12h14m-6-6 6 6-6 6" />
+        </symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24">
+          <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z" />
+          <path d="m8 12 3 3 5-6" />
+        </symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+          />
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24">
+          <path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z" />
+        </symbol>
+      </defs>
+    </svg>
+    <header class="studio-header">
+      <a class="wordmark" href="/" aria-label="Argus Theme Studio"
+        ><span class="brand-mark">a</span> argus<span
+          class="header-divider"
+        ></span
+        ><span class="studio-label">Theme Studio</span></a
+      >
+      <span class="preview-badge"
+        ><span></span> DESIGN PREVIEW · SAMPLE DATA</span
+      >
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="headline">
+        <div>
+          <p class="eyebrow">MATERIAL STUDIES / 02</p>
+          <h1 id="headline">More depth.<br /><span>Same clarity.</span></h1>
+          <p class="intro-copy">
+            Frosted glass or neon light. Two new expressions for Argus.<br
+              class="wide-break"
+            />
+            Explore the material concepts with sample system data.
+          </p>
+        </div>
+        <div class="theme-controls">
+          <p class="control-label">CHOOSE YOUR EXPRESSION</p>
+          <div class="preset-picker" role="group" aria-label="Theme preset">
+            <button data-preset="cupertino" aria-pressed="true">
+              <span class="preset-dot cupertino-dot"></span>Cupertino
+            </button>
+            <button data-preset="cypherpunk" aria-pressed="false">
+              <span class="preset-dot cypherpunk-dot"></span>Cypherpunk
+            </button>
+            <button data-preset="default" aria-pressed="false">Original</button>
+          </div>
+          <div class="control-bottom">
+            <p id="theme-description">Frosted layers. Quiet light.</p>
+            <div class="mode-picker" role="group" aria-label="Color mode">
+              <button
+                data-mode="light"
+                aria-label="Light mode"
+                aria-pressed="true"
+              >
+                <svg><use href="#i-sun" /></svg></button
+              ><button
+                data-mode="dark"
+                aria-label="Dark mode"
+                aria-pressed="false"
+              >
+                <svg><use href="#i-moon" /></svg>
+              </button>
+            </div>
+          </div>
+          <label class="effects-control"
+            ><input id="glass-effects" type="checkbox" checked /> Glass &amp;
+            glow <span>preview only</span></label
+          >
+        </div>
+      </section>
+      <section class="app-window" aria-label="Illustrative Argus app preview">
+        <header class="titlebar">
+          <div class="window-title">
+            <svg><use href="#i-pulse" /></svg><strong>Argus</strong
+            ><span>/</span><span id="titlebar-page">Performance</span>
+          </div>
+          <span class="sample-label"
+            >Illustrative layout · not a native screenshot</span
+          ><span class="window-controls" aria-hidden="true"
+            >− <span>□</span> ×</span
+          >
+        </header>
+        <div class="app-body">
+          <aside class="sidebar">
+            <div class="device-label">
+              <span class="device-icon"
+                ><svg><use href="#i-chip" /></svg
+              ></span>
+              <div>
+                <strong>This device</strong><small>Sample workstation</small>
+              </div>
+            </div>
+            <p class="sidebar-caption">WORKSPACE</p>
+            <nav aria-label="Preview pages">
+              <button data-page="performance" aria-current="page">
+                <svg><use href="#i-pulse" /></svg>Performance</button
+              ><button data-page="processes">
+                <svg><use href="#i-grid" /></svg>Processes<span
+                  class="nav-count"
+                  >6</span
+                ></button
+              ><button data-page="services">
+                <svg><use href="#i-layers" /></svg>Services</button
+              ><button data-page="appearance">
+                <svg><use href="#i-settings" /></svg>Appearance
+              </button>
+            </nav>
+            <div class="sidebar-bottom">
+              <span class="status-dot"></span><span>Local. Private. Yours.</span
+              ><small>Palette preview only</small>
+            </div>
+          </aside>
+          <div class="workspace">
+            <section class="page" id="page-performance">
+              <div class="page-heading">
+                <div>
+                  <p class="breadcrumb">THIS DEVICE / OVERVIEW</p>
+                  <h2>Performance</h2>
+                </div>
+                <span class="snapshot"
+                  ><span class="status-dot"></span> Sample snapshot</span
+                >
+              </div>
+              <div class="metrics">
+                <button class="metric selected" data-resource="cpu">
+                  <span
+                    >CPU <svg><use href="#i-chip" /></svg></span
+                  ><strong>24<small>%</small></strong
+                  ><span class="metric-detail">12 cores · 3.8 GHz</span
+                  ><svg
+                    class="sparkline"
+                    data-spark="cpu"
+                    viewBox="0 0 180 32"
+                    aria-hidden="true"
+                  ></svg></button
+                ><button class="metric" data-resource="mem">
+                  <span>Memory <span class="metric-symbol">▤</span></span
+                  ><strong>10.4<small> GB</small></strong
+                  ><span class="metric-detail">32 GB installed</span
+                  ><svg
+                    class="sparkline"
+                    data-spark="mem"
+                    viewBox="0 0 180 32"
+                    aria-hidden="true"
+                  ></svg></button
+                ><button class="metric" data-resource="net">
+                  <span>Network <span class="metric-symbol">↗</span></span
+                  ><strong>2.8<small> MB/s</small></strong
+                  ><span class="metric-detail">Ethernet · connected</span
+                  ><svg
+                    class="sparkline"
+                    data-spark="net"
+                    viewBox="0 0 180 32"
+                    aria-hidden="true"
+                  ></svg></button
+                ><button class="metric" data-resource="gpu">
+                  <span>GPU <span class="metric-symbol">◇</span></span
+                  ><strong>12<small>%</small></strong
+                  ><span class="metric-detail">Graphics adapter</span
+                  ><svg
+                    class="sparkline"
+                    data-spark="gpu"
+                    viewBox="0 0 180 32"
+                    aria-hidden="true"
+                  ></svg>
+                </button>
+              </div>
+              <div class="chart-grid">
+                <div class="chart-card">
+                  <div class="chart-heading">
+                    <div>
+                      <span class="chart-kicker" id="chart-kicker"
+                        >PROCESSOR</span
+                      >
+                      <h3 id="chart-title">CPU utilization</h3>
+                    </div>
+                    <div class="chart-summary">
+                      <strong id="chart-value">24<span>%</span></strong
+                      ><span>sample reading</span>
+                    </div>
+                  </div>
+                  <div class="plot-wrap">
+                    <div class="plot-labels">
+                      <span id="chart-max">100%</span
+                      ><span id="chart-mid">50%</span><span>0</span>
+                    </div>
+                    <svg
+                      id="main-chart"
+                      viewBox="0 0 780 150"
+                      preserveAspectRatio="none"
+                      role="img"
+                      aria-label="Illustrative resource history chart"
+                    >
+                      <defs>
+                        <linearGradient
+                          id="chart-fill"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="0%"
+                            stop-color="currentColor"
+                            stop-opacity="0.2"
+                          />
+                          <stop
+                            offset="100%"
+                            stop-color="currentColor"
+                            stop-opacity="0.01"
+                          />
+                        </linearGradient>
+                      </defs>
+                      <g class="grid">
+                        <path
+                          d="M0 1H780M0 50H780M0 100H780M0 149H780M0 0V150M130 0V150M260 0V150M390 0V150M520 0V150M650 0V150M779 0V150"
+                        />
+                      </g>
+                      <path id="chart-area" fill="url(#chart-fill)" />
+                      <path
+                        id="chart-line"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        vector-effect="non-scaling-stroke"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <div class="chart-footer">
+                    <span>60 seconds ago</span
+                    ><span>Sample history · no live telemetry</span
+                    ><span>Now</span>
+                  </div>
+                </div>
+                <aside
+                  class="signal-card"
+                  aria-label="Illustrative resource gauge"
+                >
+                  <p class="chart-kicker">RESOURCE SIGNAL</p>
+                  <div class="gauge-wrap">
+                    <svg
+                      class="signal-gauge"
+                      viewBox="0 0 120 120"
+                      role="img"
+                      aria-label="Sample resource utilization: 24 percent"
+                    >
+                      <circle class="gauge-rim" cx="60" cy="60" r="54" />
+                      <circle class="gauge-track" cx="60" cy="60" r="44" />
+                      <circle
+                        id="signal-ring"
+                        cx="60"
+                        cy="60"
+                        r="44"
+                        pathLength="100"
+                        stroke-dasharray="24 100"
+                      />
+                    </svg>
+                    <div class="gauge-value">
+                      <strong id="gauge-value">24<span>%</span></strong
+                      ><span id="gauge-label">CPU utilization</span>
+                    </div>
+                  </div>
+                  <p class="gauge-caption">
+                    <span class="status-dot"></span> Sample chart scale
+                  </p>
+                </aside>
+              </div>
+              <div class="process-preview">
+                <div class="section-heading">
+                  <h3>Top processes</h3>
+                  <button id="view-processes">
+                    View all <svg><use href="#i-arrow" /></svg>
+                  </button>
+                </div>
+                <div id="top-process-list"></div>
+              </div>
+            </section>
+            <section class="page" id="page-processes" hidden>
+              <div class="page-heading">
+                <div>
+                  <p class="breadcrumb">THIS DEVICE / ACTIVITY</p>
+                  <h2>Processes</h2>
+                </div>
+                <span class="snapshot">6 sample processes</span>
+              </div>
+              <label class="search"
+                ><svg><use href="#i-search" /></svg
+                ><input
+                  id="process-search"
+                  type="search"
+                  placeholder="Filter sample processes…"
+                  aria-label="Filter sample processes"
+              /></label>
+              <div class="process-table">
+                <div class="table-header">
+                  <span>Process name</span><span>CPU</span><span>Memory</span>
+                </div>
+                <div id="process-list"></div>
+                <p id="empty-state" hidden>
+                  No sample processes match your search.
+                </p>
+              </div>
+              <p class="page-note">
+                These are fictional readings for visual evaluation. No running
+                process is accessed.
+              </p>
+            </section>
+            <section class="page" id="page-services" hidden>
+              <div class="page-heading">
+                <div>
+                  <p class="breadcrumb">THIS DEVICE / BACKGROUND</p>
+                  <h2>Services</h2>
+                </div>
+                <span class="snapshot">Sample data</span>
+              </div>
+              <div class="settings-card">
+                <div class="setting-row">
+                  <div>
+                    <strong>Audio service</strong>
+                    <p>Sample system service</p>
+                  </div>
+                  <span class="service-state"
+                    ><span class="status-dot"></span>Running</span
+                  >
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <strong>Network service</strong>
+                    <p>Sample connection manager</p>
+                  </div>
+                  <span class="service-state"
+                    ><span class="status-dot"></span>Running</span
+                  >
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <strong>Print service</strong>
+                    <p>Sample optional service</p>
+                  </div>
+                  <span class="stopped">Stopped</span>
+                </div>
+              </div>
+              <p class="page-note">
+                Read-only illustration. This preview cannot start, stop, or
+                modify services.
+              </p>
+            </section>
+            <section class="page" id="page-appearance" hidden>
+              <div class="page-heading">
+                <div>
+                  <p class="breadcrumb">THEME / COMPONENTS</p>
+                  <h2>Appearance</h2>
+                </div>
+                <span class="snapshot">Preview controls</span>
+              </div>
+              <div class="settings-card">
+                <div class="setting-row">
+                  <div>
+                    <strong id="appearance-name">Cupertino</strong>
+                    <p id="appearance-description">
+                      Frosted layers. Quiet light.
+                    </p>
+                  </div>
+                  <span class="theme-tag">Built-in preset</span>
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <strong>Readable by design</strong>
+                    <p>Text, accents, chart colors, and raised surfaces.</p>
+                  </div>
+                  <span class="service-state"
+                    ><svg><use href="#i-shield" /></svg>Contrast checked</span
+                  >
+                </div>
+                <div class="setting-row">
+                  <div>
+                    <strong>Destructive actions stay distinct</strong>
+                    <p>
+                      Preview the warning treatment without taking an action.
+                    </p>
+                  </div>
+                  <button class="danger-outline" id="show-dialog">
+                    Preview warning
+                  </button>
+                </div>
+              </div>
+              <p class="page-note">
+                Native presets change palettes and font preferences. This
+                illustrative layout is not a promise of new native components or
+                iOS window controls.
+              </p>
+            </section>
+          </div>
+        </div>
+        <footer class="app-status">
+          <span
+            ><span class="status-dot"></span>Sample data · no system
+            access</span
+          ><span id="preset-status">CUPERTINO / LIGHT</span
+          ><span>Argus · Windows task manager</span>
+        </footer>
+      </section>
+      <section class="palette-strip" aria-label="Active palette">
+        <div>
+          <p class="control-label">THE PALETTE</p>
+          <h3 id="palette-name">Cupertino / Light</h3>
+        </div>
+        <div class="swatches" id="swatches"></div>
+        <span class="palette-note"
+          >Native palette tokens.<br />Conceptual materials.</span
+        >
+      </section>
+      <footer class="studio-footer">
+        <div>
+          <strong>From preview to native.</strong>
+          <p>
+            Palette presets are wired to native builds. Glass, glow, and this
+            layout are browser concepts.
+          </p>
+        </div>
+        <div class="build-command">
+          <code id="build-command">$env:ARGUS_THEME_PRESET = "cupertino"</code
+          ><button
+            id="copy-command"
+            aria-label="Copy build environment setting"
+          >
+            Copy
+          </button>
+        </div>
+      </footer>
+      <p class="footnote">
+        Independent Apple-inspired design, not affiliated with Apple. No
+        proprietary fonts or reference images are bundled. Native material
+        rendering is not implemented; Windows UI validation is still required.
+      </p>
+      <p id="load-error" role="alert" hidden>
+        The palette resources could not be loaded. Start the preview through
+        node scripts/theme-preview.mjs --serve.
+      </p>
+      <p id="announcement" class="sr-only" aria-live="polite"></p>
+    </main>
+    <dialog id="warning-dialog">
+      <div class="warning-symbol">!</div>
+      <p class="eyebrow">SAFETY / COMPONENT PREVIEW</p>
+      <h2>End sample process?</h2>
+      <p>
+        This is only a theme preview. No process will be ended and no system
+        settings will change.
+      </p>
+      <div class="dialog-actions">
+        <button id="cancel-dialog">Cancel</button
+        ><button id="close-dialog" class="danger-button">Close preview</button>
+      </div>
+    </dialog>
+  </body>
+</html>
